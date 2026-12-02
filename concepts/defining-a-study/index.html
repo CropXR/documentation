@@ -13,7 +13,7 @@
       
       
       
-        <link rel="prev" href="../introduction/">
+        <link rel="prev" href="../">
       
       
         <link rel="next" href="../metadata-model/">
@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -385,8 +385,6 @@
       
         
       
-        
-      
     
     
     
@@ -439,34 +437,6 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../introduction/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Introduction
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
               
             
               
@@ -534,6 +504,39 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-investigation-study-assay-isa-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Investigation-Study-Assay (ISA) structure
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#investigation-and-study" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Investigation and study
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#one-study-or-several" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One study or several?
+      
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#naming-your-study" class="md-nav__link">
@@ -1711,11 +1714,65 @@
 
 
 <h1 id="defining-a-study">Defining a Study<a class="headerlink" href="#defining-a-study" title="Permanent link">&para;</a></h1>
-<p>As a researcher you are free to define studies as you need. Here are some tips and constraints to help you.</p>
-<p><strong>Investigation</strong> - larger topic with several standalone subquestions. Size of PhD, or the work of several researchers combined. Typically a PI will have a plan for how the investigations are defined.</p>
-<p><strong>Study</strong> - roughly the size of a paper. A standalone set of relevant data that together answers a research question. Multiple people can work together on a study.</p>
-<p>If you perform several experiments on the same plants and need to combine the results to interpret them, group these experiments in one study. It is not possible to directly reference plants/samples in another study. If plants are grown in the same batch but split up to answer different questions, it is usually best to make separate studies. You can simply copy the growth conditions to each study.</p>
-<p>While CropXR does not require this, MIAPPE assumes that a study is in a single location. If you wish to stay close to the MIAPPE format, be sure to separate measurements performed at different locations into different studies.</p>
+<h2 id="the-investigation-study-assay-isa-structure">The Investigation-Study-Assay (ISA) structure<a class="headerlink" href="#the-investigation-study-assay-isa-structure" title="Permanent link">&para;</a></h2>
+<p>CropXR organizes research data with the <a href="https://isa-specs.readthedocs.io/en/latest/index.html">ISA</a> (Investigation-Study-Assay) structure, an established framework for describing experiments. The catalogue follows this structure, so every study you enter fits into it. It has three levels:</p>
+<div class="diagram-compact">
+<pre class="mermaid"><code>flowchart TD
+    I["&lt;b&gt;Investigation&lt;/b&gt;&lt;br/&gt;a broader research theme&lt;br/&gt;&lt;i&gt;e.g. drought resilience in arabidopsis&lt;/i&gt;"] --&gt; S["&lt;b&gt;Study&lt;/b&gt;&lt;br/&gt;related experiments answering one research question&lt;br/&gt;&lt;i&gt;e.g. drought response of Col-0 and Ler&lt;/i&gt;"]
+    S --&gt; A1["&lt;b&gt;Assay&lt;/b&gt;&lt;br/&gt;a measurement&lt;br/&gt;&lt;i&gt;e.g. RNA sequencing of leaf samples&lt;/i&gt;"]
+    S --&gt; A2["&lt;b&gt;Assay&lt;/b&gt;&lt;br/&gt;a measurement&lt;br/&gt;&lt;i&gt;e.g. canopy coverage&lt;/i&gt;"]</code></pre>
+</div>
+<ul>
+<li>An <strong>investigation</strong> contains one or more studies.</li>
+<li>A <strong>study</strong> contains the plants, samples and assays of a set of related experiments.</li>
+<li>An <strong>assay</strong> is a measurement performed on the samples or plants of the study.</li>
+</ul>
+<p>As a researcher you are free to define investigations and studies as you need. The sections below give tips and constraints to help you. How assays are described is explained in the <a href="../metadata-model/">Metadata Model</a>.</p>
+<h2 id="investigation-and-study">Investigation and study<a class="headerlink" href="#investigation-and-study" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Investigation</th>
+<th>Study</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Size</strong></td>
+<td>A PhD project, or the work of several researchers combined</td>
+<td>Roughly one paper</td>
+</tr>
+<tr>
+<td><strong>Answers</strong></td>
+<td>A larger topic with several standalone subquestions</td>
+<td>One research question, with a standalone set of relevant data</td>
+</tr>
+<tr>
+<td><strong>Decided by</strong></td>
+<td>Typically the PI, who has a plan for how the investigations are defined</td>
+<td>You, the researcher. Multiple people can work together on a study</td>
+</tr>
+</tbody>
+</table>
+<h2 id="one-study-or-several">One study or several?<a class="headerlink" href="#one-study-or-several" title="Permanent link">&para;</a></h2>
+<p>Use this to decide how to group your experiments:</p>
+<pre class="mermaid"><code>flowchart TD
+    A{"Several experiments on the same plants,&lt;br/&gt;whose results you combine?"} --&gt;|yes| S1["One study"]
+    A --&gt;|no| B{"Plants grown in the same batch,&lt;br/&gt;but split up to answer different questions?"}
+    B --&gt;|yes| S2["Separate studies&lt;br/&gt;(copy the growth conditions to each)"]
+    B --&gt;|no| C{"Measurements at different locations,&lt;br/&gt;and you follow MIAPPE?"}
+    C --&gt;|yes| S3["Separate studies,&lt;br/&gt;one per location"]
+    C --&gt;|no| S4["One study"]</code></pre>
+<ul>
+<li><strong>Combine experiments on the same plants.</strong> It is not possible to directly reference plants/samples in another study, so experiments whose results you need to combine belong in one study.</li>
+<li><strong>Split plants that answer different questions.</strong> If plants are grown in the same batch but split up to answer different questions, it is usually best to make separate studies. You can simply copy the growth conditions to each study.</li>
+<li><strong>One location per study, if you follow MIAPPE.</strong> While CropXR does not require this, MIAPPE assumes that a study is in a single location. If you wish to stay close to the MIAPPE format, separate measurements performed at different locations into different studies.</li>
+</ul>
+<div class="admonition example">
+<p class="admonition-title">Example</p>
+<p>You grow two <em>Arabidopsis</em> varieties (Col-0 and Ler) under well-watered and drought conditions. You take root and leaf samples for RNA sequencing, and measure canopy coverage on the same plants. This is <strong>one study</strong>, because you will relate gene expression to the observed phenotype. See the <a href="../../resilience-hub/seek/high-level-example/">High-Level Example</a> for how this study is entered in the catalogue.</p>
+</div>
 <h2 id="naming-your-study">Naming your study<a class="headerlink" href="#naming-your-study" title="Permanent link">&para;</a></h2>
 <p>Choose a name that tells other researchers in the consortium what the study is about, without having to open it. A good study name:</p>
 <ul>
@@ -1723,9 +1780,20 @@
 <li>includes the organism or crop</li>
 <li>avoids abbreviations and internal project codes that only your group knows</li>
 </ul>
-<p>For example:</p>
-<div class="highlight"><pre><span></span><code>Drought response of arabidopsis after hormonal treatment with PAMP
-</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>✅ Good</th>
+<th>❌ Avoid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Drought response of arabidopsis after hormonal treatment with PAMP</td>
+<td>WP3 exp2 final</td>
+</tr>
+</tbody>
+</table>
 <p>The naming conventions for assays and other items in the catalogue can be found in the <a href="../../resilience-hub/seek/reference/#naming-conventions">Catalogue Reference</a>.</p>
 <div class="admonition note">
 <p class="admonition-title">No separate registration step</p>
@@ -1857,7 +1925,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.indexes", "navigation.top", "toc.integrate", "search.suggest", "search.highlight", "content.tabs.link", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
