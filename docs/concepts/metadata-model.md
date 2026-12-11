@@ -13,6 +13,7 @@ The CropXR metadata model combines established standards for metadata on plant r
 |---|---|
 | Phenotyping | [ISA](https://isa-specs.readthedocs.io/en/latest/index.html) + [MIAPPE](https://github.com/MIAPPE/MIAPPE) |
 | Sequencing | [ISA](https://isa-specs.readthedocs.io/en/latest/index.html) + ENA for plants (ENA35) + ENA for crops (ENA37) + additional fields based on LettuceKnow experience. See the [ENA sample checklists](https://www.ebi.ac.uk/ena/browser/checklists). |
+| Metabolomics | [ISA](https://isa-specs.readthedocs.io/en/latest/index.html) + [MetaboLights](https://www.ebi.ac.uk/metabolights/) conventions |
 
 MIAPPE and ENA give a standardized way to describe the setup of a study, the experimental conditions, the types of measurements performed, and how the output data relates to them, down to sample level. This makes the data easier to find and reuse.
 
@@ -95,7 +96,7 @@ The assay stream extended metadata captures the information that is the same for
 
 ### Assay rows
 
-Each row describes a measurement on a sample or observation unit. Include any information that differs per measurement or is not captured in the assay extended metadata. Typically, include the data file location of the output of the measurement.
+Each row describes a measurement on a sample or observation unit. Include any information that differs per measurement or is not captured in the assay extended metadata. The files a measurement produced are recorded in the next step, the data file table: one row per file, named by its path in the DAL upload (`file_path`).
 
 ### General assay
 
@@ -122,17 +123,18 @@ Some fields are free text, some require you to pick from a list (a controlled vo
 Not every diagram applies to every study. Jump to the ones you need:
 
 - **[Containers and study-level metadata](#containers-and-study-level-metadata)**: properties of the whole study and assay stream. *All studies.*
-- **[The source](#the-source-shared-by-both-streams)**: the plant, its growth conditions and treatment. *All studies.*
+- **[The source](#the-source-shared-by-every-stream)**: the plant, its growth conditions and treatment. *All studies.*
 - **[Sequencing stream](#sequencing-stream)**: samples, sequencing assays and data files. *Sequencing studies.*
-- **[Phenotyping stream](#phenotyping-stream)**: observation units, observations and data files. *Phenotyping studies.*
+- **[Phenotyping stream](#phenotyping-stream)**: observation units, phenotyping assays and data files. *Phenotyping studies.*
+- **[Metabolomics stream](#metabolomics-stream)**: metabolomics samples, LC-MS, GC-MS and NMR assays and data files. *Metabolomics studies.*
 - **[Combined sample](#combined-sample)**: one sample template for studies that record more than one stream, used with the assays of each stream it records. *Combined studies.*
 - **[What the model cannot express](#what-the-model-cannot-express)**: known limitations. *Worth reading before you start.*
 
-The diagrams below show model 1.0, the last per-file state of the definitions from 260727 before templates were renamed by stream. Every box is a table in the catalogue, and every row of every table is a "sample" to SEEK. `PK` marks the column SEEK displays as the row's name; it must be unique within the table. `FK` marks the `Input` column, a list of rows from the table one level up. `cv` is a controlled vocabulary, `link` is a reference to a record registered elsewhere in the catalogue. Fields marked `REQ` are required; the rest are optional.
+The diagrams below show model version 2.0.0, the version to use for new studies. They are generated from the SEEK files of the [CropXR metadata models](https://github.com/CropXR/metadata-models), which also describe version 1.1.0 and what changed between the two. Every box is a table in the catalogue, and every row of every table is a "sample" to SEEK. `PK` marks the column SEEK displays as the row's name; it must be unique within the table. `FK` marks the `Input` column, a list of rows from the table one level up. `cv` is a controlled vocabulary, `link` is a reference to rows of another table. Fields marked `REQ` are required; the rest are optional.
 
 ### Containers and study-level metadata
 
-Whole-study and whole-assay properties do not sit in the tables. They sit on the Study and the assay stream as extended metadata, one type per stream. The phenotyping and combined study types embed nested records for location, experimental design and growth facility. The sequencing study type carries only the study id and the dates.
+Whole-study and whole-assay properties do not sit in the tables. They sit on the Study and the assay stream as extended metadata, one type per stream. The diagram shows the combined study type, which embeds nested records for location, experimental design, growth facility and the data access protocol.
 
 ??? abstract "Show the diagram"
 
@@ -146,15 +148,17 @@ Whole-study and whole-assay properties do not sit in the tables. They sit on the
         STUDY_METADATA ||--o| LOCATION : links
         STUDY_METADATA ||--o| EXPERIMENTAL_DESIGN : links
         STUDY_METADATA ||--o| GROWTH_FACILITY : links
+        STUDY_METADATA ||--o| DATA_ACCESS_PROTOCOL : links
         STUDY ||--|| SOURCE_TABLE : "study source"
         STUDY ||--|{ SAMPLE_TABLE : "study sample"
         ASSAY ||--|| ASSAY_TABLE : "assay - material or assay - data file"
 
         STUDY_METADATA {
-            string study_id PK "REQ"
+            string study_id
+            string external_study_id
             string study_start_date
             string study_end_date
-            text cultural_practices
+            text cultural_practices_m
         }
         LOCATION {
             string experimental_site_name
@@ -173,13 +177,40 @@ Whole-study and whole-assay properties do not sit in the tables. They sit on the
             text growth_facility_description
             string growth_facility
         }
+        DATA_ACCESS_PROTOCOL {
+            text dataset_dois
+            string data_management_plan
+            cv non_research_use
+            text non_research_use_details
+            cv student_use
+            text student_use_details
+            cv teaching_use
+            text teaching_use_details
+            cv limited_to_organisations
+            text limited_to_organisations_details
+            cv commercial_use
+            text commercial_use_details
+            cv limited_to_regions
+            text limited_to_regions_details
+            cv motivation_required
+            text motivation_content
+            text motivation_criteria
+            text protocol_period
+            text other_agreements
+            cv usage_costs
+            text request_deciders
+            text request_handler
+            text alternative_contact
+            string response_time
+            text other_information
+        }
     ```
 
-The study types are `CropXR phenotyping study`, `CropXR sequencing study` and `CropXR combined study`. The assay types are shown in the stream diagrams below.
+The study types are `CropXR sequencing study 2.0.0`, `CropXR phenotyping study 2.0.0`, `CropXR metabolomics study 2.0.0` and `CropXR combined study 2.0.0`. The assay types are shown in the stream diagrams below.
 
-### The source, shared by both streams
+### The source, shared by every stream
 
-One source row is a genotype or seed batch together with the conditions it was grown under before treatment (`growth_*`) and during treatment (`treatment_*`). Those conditions apply to every sample and file derived from the row, so anything that varies per plant belongs on the sample instead. A source can hold one treatment.
+One source row is a genotype or seed batch together with the conditions it was grown under before treatment (`growth_*`) and during treatment (`treatment_*`). Those conditions apply to every sample and file derived from the row, so anything that varies per plant belongs on the sample instead. A source can hold one treatment. `env_broad_scale`, `env_local_scale` and `env_medium` describe the environment in ENVO terms.
 
 ??? abstract "Show the diagram"
 
@@ -202,6 +233,9 @@ One source row is a genotype or seed batch together with the conditions it was g
             string growth_conditions
             string growth_facility_description
             string growth_facility
+            string env_broad_scale
+            string env_local_scale
+            string env_medium
             cv growth_medium
             string growth_light_regimen
             real growth_temperature_day
@@ -226,26 +260,23 @@ One source row is a genotype or seed batch together with the conditions it was g
 
 ### Sequencing stream
 
-The library fields follow ENA and sit on the assay stream's extended metadata, because they hold for every sample sequenced in that assay. The assay row therefore carries little more than an id and the library construction protocol. It is followed by `CropXR sequencing data file`, one row per file.
+The library fields follow ENA and sit on the assay stream's extended metadata, because they hold for every sample sequenced in that assay. The assay row therefore carries little more than an id and the protocol. It is followed by `CropXR sequencing data file`, one row per file, which can record ENA's `run_date` and `read_type`.
 
 ??? abstract "Show the diagram"
 
     ```mermaid
     erDiagram
         SOURCE }|--o{ SAMPLE : Input
-        SAMPLE }|--o{ SEQUENCING_ASSAY_CONDENSED : Input
-        SEQUENCING_ASSAY_CONDENSED }|--o{ SEQUENCING_DATA_FILE : Input
-        SAMPLE }|--o{ SEQUENCING_ASSAY_AND_DATA_FILE : Input
-        SEQUENCING_DATA_FILE }o--|| DATA_FILE_RECORD : file_location
-        SEQUENCING_ASSAY_AND_DATA_FILE }o--|| DATA_FILE_RECORD : file_location
-        SEQUENCING_ASSAY_METADATA ||--o{ SEQUENCING_ASSAY_CONDENSED : "assay stream"
+        SAMPLE }|--o{ SEQUENCING_ASSAY : Input
+        SEQUENCING_ASSAY }|--o{ SEQUENCING_DATA_FILE : Input
+        SEQUENCING_ASSAY_METADATA ||--o{ SEQUENCING_ASSAY : "assay stream"
 
         SAMPLE {
             link Input FK "REQ"
             string subject_id PK "REQ"
             string title "REQ"
             string description
-            string protocol "REQ"
+            string protocol
             date collection_date
             date biochemical_extraction_date
             date sequencing_submission_date
@@ -258,35 +289,24 @@ The library fields follow ENA and sit on the assay stream's extended metadata, b
             string external_id
             text remarks
         }
-        SEQUENCING_ASSAY_CONDENSED {
+        SEQUENCING_ASSAY {
             link Input FK "REQ"
             string experiment_id PK "REQ"
-            string library_construction_protocol "REQ"
+            string protocol
             string design_description
             string external_id
         }
         SEQUENCING_DATA_FILE {
             link Input FK "REQ"
-            string file_name PK "REQ"
-            link file_location "REQ"
+            string file_path PK "REQ"
             text file_description
-            string protocol "REQ"
+            string protocol
             cv file_type
             string md5_checksum
             string external_id
             cv raw_or_derived
-        }
-        SEQUENCING_ASSAY_AND_DATA_FILE {
-            link Input FK "REQ"
-            string design_description
-            string file_name PK "REQ"
-            link file_location "REQ"
-            text file_description
-            string protocol "REQ"
-            cv file_type
-            string md5_checksum
-            string external_id
-            cv raw_or_derived
+            date run_date
+            cv read_type
         }
         SEQUENCING_ASSAY_METADATA {
             string study_external_id
@@ -301,10 +321,6 @@ The library fields follow ENA and sit on the assay stream's extended metadata, b
             cv platform
             cv instrument_model
         }
-        DATA_FILE_RECORD {
-            string title
-            string remote_url
-        }
     ```
 
 ### Phenotyping stream
@@ -316,19 +332,16 @@ The study sample is an observation unit: the plant, plot, greenhouse or other le
     ```mermaid
     erDiagram
         SOURCE }|--o{ OBSERVATION_UNIT : Input
-        OBSERVATION_UNIT }|--o{ OBSERVATION : Input
-        OBSERVATION }|--o{ DATA_FILE : Input
-        OBSERVATION_UNIT }|--o{ CONDENSED_OBSERVATION_ASSAY_WITH_DATA_FILE : Input
-        DATA_FILE }o--|| DATA_FILE_RECORD : file_location
-        CONDENSED_OBSERVATION_ASSAY_WITH_DATA_FILE }o--|| DATA_FILE_RECORD : file_location
-        PHENOTYPING_ASSAY_METADATA ||--o{ OBSERVATION : "assay stream"
+        OBSERVATION_UNIT }|--o{ PHENOTYPING_ASSAY : Input
+        PHENOTYPING_ASSAY }|--o{ PHENOTYPING_DATA_FILE : Input
+        PHENOTYPING_ASSAY_METADATA ||--o{ PHENOTYPING_ASSAY : "assay stream"
 
         OBSERVATION_UNIT {
             link Input FK "REQ"
             string subject_id PK "REQ"
             string title "REQ"
             string description
-            string type "REQ, the protocol"
+            string protocol
             string plant_structure_ontology
             string plant_structure
             string age
@@ -339,13 +352,13 @@ The study sample is an observation unit: the plant, plot, greenhouse or other le
             string spatial_distribution
             text remarks
         }
-        OBSERVATION {
+        PHENOTYPING_ASSAY {
             link Input FK "REQ"
             string experiment_id PK "REQ"
             string variable_name
             string variable_accession_number
             string trait
-            string method "REQ, the protocol"
+            string protocol
             string method_accession_number
             string method_description
             string reference_method
@@ -355,22 +368,11 @@ The study sample is an observation unit: the plant, plot, greenhouse or other le
             string scale_accession_number
             string time_scale
         }
-        DATA_FILE {
+        PHENOTYPING_DATA_FILE {
             link Input FK "REQ"
-            string file_name PK "REQ"
-            link file_location "REQ"
+            string file_path PK "REQ"
             text file_description
-            string protocol "REQ"
-            string file_type
-            string md5_checksum
-            cv raw_or_derived
-        }
-        CONDENSED_OBSERVATION_ASSAY_WITH_DATA_FILE {
-            link Input FK "REQ"
-            string protocol "REQ"
-            string file_name PK "REQ"
-            link file_location "REQ"
-            text file_description
+            string protocol
             string file_type
             string md5_checksum
             cv raw_or_derived
@@ -384,14 +386,128 @@ The study sample is an observation unit: the plant, plot, greenhouse or other le
             string method_description
             string reference_method
             string instrument
-            link instrument_metadata
+            string instrument_metadata
             string scale
             string scale_accession_number
             string time_scale
         }
-        DATA_FILE_RECORD {
-            string title
-            string remote_url
+    ```
+
+### Metabolomics stream
+
+The metabolomics stream follows MetaboLights conventions. One `CropXR metabolomics assay` row is one extract measured by one technique, LC-MS, GC-MS or NMR, recorded in `technique`; the instrument settings of each technique sit on that assay stream's extended metadata. Files are recorded in `CropXR metabolomics data file`, whose `file_type` takes the metabolomics file types.
+
+??? abstract "Show the diagram"
+
+    ```mermaid
+    erDiagram
+        SOURCE }|--o{ METABOLOMICS_SAMPLE : Input
+        METABOLOMICS_SAMPLE }|--o{ METABOLOMICS_ASSAY : Input
+        METABOLOMICS_ASSAY }|--o{ METABOLOMICS_DATA_FILE : Input
+        LC_MS_ASSAY_METADATA ||--o{ METABOLOMICS_ASSAY : "assay stream"
+        GC_MS_ASSAY_METADATA ||--o{ METABOLOMICS_ASSAY : "assay stream"
+        NMR_ASSAY_METADATA ||--o{ METABOLOMICS_ASSAY : "assay stream"
+
+        METABOLOMICS_SAMPLE {
+            link Input FK "REQ"
+            string subject_id PK "REQ"
+            string title "REQ"
+            string description
+            string protocol
+            string sample_type
+            date collection_date
+            date biochemical_extraction_date
+            string plant_structure_ontology
+            string plant_structure
+            string age
+            string plant_developmental_stage_text
+            string plant_developmental_stage_ontology
+            string spatial_distribution
+            string external_id
+            text remarks
+        }
+        METABOLOMICS_ASSAY {
+            link Input FK "REQ"
+            string experiment_id PK "REQ"
+            cv technique "REQ"
+            string protocol
+            string extract_name
+            string labeled_extract_name
+            string normalization_name
+            string data_transformation_name
+            string external_id
+        }
+        METABOLOMICS_DATA_FILE {
+            link Input FK "REQ"
+            string file_path PK "REQ"
+            cv file_role "REQ"
+            text file_description
+            string protocol
+            cv file_type
+            string md5_checksum
+            string external_id
+            cv raw_or_derived
+        }
+        LC_MS_ASSAY_METADATA {
+            string extraction_protocol
+            string post_extraction
+            string derivatization
+            string chromatography_protocol
+            string chromatography_instrument
+            string column_model
+            cv column_type
+            string label
+            string mass_spectrometry_protocol
+            cv scan_polarity
+            string scan_mz_range
+            string instrument
+            cv ion_source
+            cv mass_analyzer
+            string data_transformation_protocol
+            string metabolite_identification_protocol
+            string metabolite_assignment_file
+        }
+        GC_MS_ASSAY_METADATA {
+            string extraction_protocol
+            string post_extraction
+            string derivatization
+            string chromatography_protocol
+            string chromatography_instrument
+            string autosampler_model
+            string column_model
+            cv column_type
+            string guard_column
+            string label
+            string mass_spectrometry_protocol
+            cv scan_polarity
+            string scan_mz_range
+            string instrument
+            cv ion_source
+            cv mass_analyzer
+            string data_transformation_protocol
+            string metabolite_identification_protocol
+            string metabolite_assignment_file
+        }
+        NMR_ASSAY_METADATA {
+            string extraction_protocol
+            string extraction_method
+            string nmr_sample_protocol
+            string nmr_tube_type
+            string solvent
+            string sample_ph
+            string temperature
+            cv temperature_unit
+            string label
+            string nmr_spectroscopy_protocol
+            string instrument
+            string nmr_probe
+            string number_of_transients
+            string pulse_sequence_name
+            string magnetic_field_strength
+            string nmr_assay_protocol
+            string data_transformation_protocol
+            string metabolite_identification_protocol
+            string metabolite_assignment_file
         }
     ```
 
@@ -404,8 +520,9 @@ A study that records more than one stream can use `CropXR combined sample` inste
     ```mermaid
     erDiagram
         SOURCE }|--o{ SAMPLE_OR_OBSERVATION_UNIT : Input
-        SAMPLE_OR_OBSERVATION_UNIT }|--o{ SEQUENCING_ASSAY_CONDENSED : Input
-        SAMPLE_OR_OBSERVATION_UNIT }|--o{ OBSERVATION : Input
+        SAMPLE_OR_OBSERVATION_UNIT }|--o{ SEQUENCING_ASSAY : Input
+        SAMPLE_OR_OBSERVATION_UNIT }|--o{ PHENOTYPING_ASSAY : Input
+        SAMPLE_OR_OBSERVATION_UNIT }|--o{ METABOLOMICS_ASSAY : Input
 
         SAMPLE_OR_OBSERVATION_UNIT {
             link Input FK "REQ"
@@ -413,7 +530,8 @@ A study that records more than one stream can use `CropXR combined sample` inste
             cv subject_type "REQ"
             string title "REQ"
             string description
-            string protocol "REQ"
+            string protocol
+            string sample_type
             date collection_date
             string biochemical_extraction_date
             date sequencing_submission_date
@@ -436,15 +554,12 @@ A study that records more than one stream can use `CropXR combined sample` inste
 - A derived file whose inputs come from two assay streams.
 - More than one treatment on a source.
 - An observation unit hierarchy that the catalogue checks.
-- Metabolomics measurements.
 
-Field descriptions and vocabulary terms are listed in the [metadata definitions repository](https://gitlab.ewi.tudelft.nl/reit/dataXR/seek-metadata-definitions).
+Field descriptions and vocabulary terms of each model version are listed in the [CropXR metadata models](https://github.com/CropXR/metadata-models) repository, as Markdown and as an Excel workbook.
 
 
 
 ## Outlook
-In the future the catalogue will be extended to cover metabolomics data.
-
 The catalogue can be improved with small suggestions based on researcher feedback.
 
 There will be a way to export the metadata into an ENA format for easy submission. There will be an importer that can import published ENA metadata into the format of the catalogue. 
