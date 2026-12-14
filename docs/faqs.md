@@ -52,7 +52,7 @@
     - A study is a collection of related experiments that together address a research question, roughly equivalent in scope to a publication.
     - An assay is a measurement or analytical process performed on samples.
 
-    The full definitions, and other terms, are in the [glossary](getting-started/glossary.md).
+    To decide how to group your experiments into an investigation and a study, see [Defining a Study](concepts/defining-a-study.md). The full definitions, and other terms, are in the [glossary](getting-started/glossary.md).
 
     If you find it hard to map your research onto these terms, contact the DataXR team at [data@cropxr.org](mailto:data@cropxr.org) and they will help you.
 
