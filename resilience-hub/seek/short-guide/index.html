@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../../assets/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -53,7 +53,7 @@
       
     
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1732,9 +1732,9 @@ To revise rows that are already there, select them before downloading.</p>
 <li>
 <p>Edit assay metadata</p>
 </li>
-<li>Enter assay row data with the same cycle. Leave the file location column empty: it takes a
-    reference to a data file already registered in SEEK, not a path, so the file must exist as a
-    record first. That happens in the next step.</li>
+<li>Enter assay row data with the same cycle. In the data file assay, enter the path of each file
+    relative to the main folder you are uploading in the file name column, as shown in <a href="../reference/#how-to-fill-the-file-name-column">How to fill the file name
+    column</a>. The checksum column can be ignored; there is no need to fill it.</li>
 </ol>
 <p>The metadata now stands on its own. The second step is to add the data.</p>
 <div class="admonition note">
@@ -1753,9 +1753,9 @@ your data yourself, as described below.</p>
      a whole study as one data file leaves no way to grant access to part of it</li>
 </ol>
 </li>
-<li>Link each registered data file into the assay rows it belongs to, using the <a href="../reference/#data-files">format for data
-    files</a>. Select the rows before downloading, so the upload revises
-    them instead of adding a second set.</li>
+<li>Fill in the file name column of the assay rows as described in
+    <a href="../reference/#how-to-fill-the-file-name-column-in-the-assay-excel">How to fill the file name column</a>.
+    Select the rows before downloading, so the upload revises them instead of adding a second set.</li>
 </ol>
 <p>Now that the minimal metadata is added, continue improving the metadata.</p>
 <ol>
@@ -1880,7 +1880,7 @@ your data yourself, as described below.</p>
           </form>
         </aside>
       </div>
-      <script>var consent=__md_get("__consent");if(consent)for(var input of document.forms.consent.elements)input.name&&(input.checked=consent[input.name]||!1);else"file:"!==location.protocol&&setTimeout((function(){document.querySelector("[data-md-component=consent]").hidden=!1}),250);var form=document.forms.consent;for(var action of["submit","reset"])form.addEventListener(action,(function(e){if(e.preventDefault(),"reset"===e.type)for(var n of document.forms.consent.elements)n.name&&(n.checked=!1);__md_set("__consent",Object.fromEntries(Array.from(new FormData(form).keys()).map((function(e){return[e,!0]})))),location.hash="",location.reload()}))</script>
+      <script>var consent=__md_get("__consent");if(consent)for(var input of document.forms.consent.elements)input.name&&(input.checked=consent[input.name]||!1);else"file:"!==location.protocol&&setTimeout(function(){document.querySelector("[data-md-component=consent]").hidden=!1},250);var form=document.forms.consent;for(var action of["submit","reset"])form.addEventListener(action,function(e){if(e.preventDefault(),"reset"===e.type)for(var n of document.forms.consent.elements)n.name&&(n.checked=!1);__md_set("__consent",Object.fromEntries(Array.from(new FormData(form).keys()).map(function(e){return[e,!0]}))),location.hash="",location.reload()})</script>
     
     
       
